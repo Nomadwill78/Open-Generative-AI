@@ -52,7 +52,7 @@ test('Production-kit schema enforces ownership, fixed slots, idempotency and no 
  assert.match(sql,/foreign key\(campaign_id,user_id\)/);
  assert.match(sql,/unique\(campaign_id,asset_key\)/);
  assert.match(sql,/on conflict \(campaign_id,asset_key\) do nothing/);
- assert.match(sql,/v_user := \(select auth.uid\(\)\)/);
+ assert.match(sql,/v_user uuid := \(select auth.uid\(\)\)/);
  assert.match(sql,/jsonb_array_length\(p_assets\)<>8/);
  assert.doesNotMatch(sql,/SUPPLIER_SPENDING_AUTHORIZED\s*=\s*true|generation_enabled\s*=\s*true/);
 });
