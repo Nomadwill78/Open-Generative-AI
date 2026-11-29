@@ -1,3 +1,5 @@
+> **SUPERSEDED NOVEMBER 29, 2026:** The total supplier ceiling is now **$10**, not $12. The current instructions are in [the updated $10 supplier pilot guide](./sprint-04-10-dollar-supplier-pilot.md). This file is kept as a historical record; no paid spending is authorized.
+
 # Nomad Creative Studio: $12 Total Supplier Pilot, Provider Credential Setup
 
 **Budget ceiling approved November 26, 2026: $12.00 USD TOTAL across all suppliers.**
