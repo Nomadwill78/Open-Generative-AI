@@ -11,8 +11,8 @@ import {
 const base=(tierId='image-gemini-lite-1k',maximumSupplierCents=5)=>({
  tierId,maximumSupplierCents,requestKey:randomUUID(),prompt:'A clean photographic product portrait'
 });
-test('Supplier pilot remains locked and capped to 1200 cents',()=>{
- assert.equal(SUPPLIER_PILOT_TOTAL_BUDGET_CENTS,1200);
+test('Supplier pilot remains locked and capped to 1000 cents',()=>{
+ assert.equal(SUPPLIER_PILOT_TOTAL_BUDGET_CENTS,1000);
  assert.equal(SUPPLIER_SPENDING_AUTHORIZED,false);
  assert.equal(REAL_PROVIDER_USAGE_ENABLED,false);
 });
@@ -56,6 +56,10 @@ test('USD database admission is transactional, service-only, and denied by defau
  assert.match(settled,/reserved jobs may still be reconciled/);
  assert.doesNotMatch(settled,/if not b.spending_authorized/);
  const monitor=readFileSync(new URL('../db/generation/sprint-04b-supplier-monitoring.sql',import.meta.url),'utf8');
+ const revision=readFileSync(new URL('../db/generation/sprint-04b-revise-10-dollar-cap.sql',import.meta.url),'utf8');
+ assert.match(revision,/total_cash_ceiling_cents=1000/);
+ assert.match(revision,/max_supplier_cents between 1 and 1000/);
+ assert.match(revision,/v_total >= 750/);
  assert.match(monitor,/nomad-supplier-ops-scan/);
  assert.match(monitor,/supplier_budget/);
  assert.match(monitor,/supplier_stale/);
