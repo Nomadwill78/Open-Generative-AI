@@ -24,7 +24,7 @@ export default async function CampaignKitPage({searchParams}){
     encodeURIComponent(id)+'&user_id=eq.'+uid+'&limit=1',{token:customer.token});
   brief=b?.[0]||null;
   if(brief){
-   assets=await supabaseRequest('/rest/v1/nomad_campaign_assets?select=id,asset_key,kind,title,body,channel,day_offset,status,source_brief_updated_at,source_brand_updated_at,version_no,updated_at&campaign_id=eq.'+
+   assets=await supabaseRequest('/rest/v1/nomad_campaign_assets?select=id,asset_key,kind,title,body,channel,day_offset,status,source_brief_updated_at,source_brand_updated_at,source_design_updated_at,version_no,updated_at&campaign_id=eq.'+
     encodeURIComponent(id)+'&user_id=eq.'+uid+'&order=day_offset.asc&limit=20',{token:customer.token});
    if(brief.brand_id){
     const rows=await supabaseRequest('/rest/v1/nomad_brand_profiles?select=id,name,tagline,primary_color,secondary_color,accent_color,typography,voice,audience,approved_message,avoid_phrases,visual_rules,website_url,status,updated_at&id=eq.'+
@@ -35,7 +35,7 @@ export default async function CampaignKitPage({searchParams}){
       supabaseRequest('/rest/v1/nomad_brand_assets?select=id,title,kind,mime_type,tags,notes,status&brand_id=eq.'+
        encodeURIComponent(brand.id)+'&user_id=eq.'+uid+'&status=eq.active&order=created_at.desc&limit=20',{token:customer.token})
      ]);
-     const dk=await supabaseRequest('/rest/v1/nomad_brand_design_kits?select=preset,layout,button_style,background_style,primary_logo_id,alternate_logo_id&brand_id=eq.'+
+     const dk=await supabaseRequest('/rest/v1/nomad_brand_design_kits?select=preset,layout,button_style,background_style,primary_logo_id,alternate_logo_id,updated_at&brand_id=eq.'+
       encodeURIComponent(brand.id)+'&user_id=eq.'+uid+'&limit=1',{token:customer.token});
      design=dk?.[0]||null;
     }
@@ -57,6 +57,8 @@ export default async function CampaignKitPage({searchParams}){
   new Date(a.source_brief_updated_at).getTime()<new Date(brief.updated_at).getTime()
   ||(brand&&(!a.source_brand_updated_at||
    new Date(a.source_brand_updated_at).getTime()<new Date(brand.updated_at).getTime()))
+  ||(design&&(!a.source_design_updated_at||
+   new Date(a.source_design_updated_at).getTime()<new Date(design.updated_at).getTime()))
  );
  return <main className="min-h-screen bg-[#101113] px-6 py-12 text-white">
   <div className="mx-auto max-w-5xl space-y-7">
