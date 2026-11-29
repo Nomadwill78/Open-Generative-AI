@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {
  BRAND_DESIGN_PRESETS,BRAND_DESIGN_LAYOUTS,
- BRAND_DESIGN_BUTTONS,BRAND_DESIGN_BACKGROUNDS
+ BRAND_DESIGN_BUTTONS,BRAND_DESIGN_BACKGROUNDS,logoForPreviewSurface
 } from '../../../lib/generation/brand-design.mjs';
 import {saveBrandDesign} from './actions';
 const field='mt-2 block w-full rounded-lg border border-white/25 bg-[#202124] p-3 text-white';
@@ -17,7 +17,7 @@ export default function BrandDesigner({brand,logos,design}){
  const [previewSurface,setPreviewSurface]=useState('light');
  // Primary is the light-background logo; alternate is the dark-background logo.
  // Preview-only selection never changes the saved brand kit or triggers supplier usage.
- const selectedLogo=previewSurface==='dark'?(alternate||primary):(primary||alternate);
+ const selectedLogo=logoForPreviewSurface({primary_logo_id:primary,alternate_logo_id:alternate},previewSurface);
  const image=logos.find(x=>x.id===selectedLogo);
  const bg=background==='soft'
   ?(previewSurface==='light'?'#F4F5F7':'#202124')
