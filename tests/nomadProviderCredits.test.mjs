@@ -5,7 +5,7 @@ import {REAL_PROVIDER_USAGE_ENABLED,CUSTOMER_USD_PER_CREDIT,PILOT_PRICE_POLICY_A
 test('Paid generation is hard-disabled and provider prices remain review-only',()=>{
  assert.equal(PILOT_PRICE_POLICY_APPROVED,true);
  assert.equal(PILOT_PRICE_POLICY_APPROVAL_DATE,'2026-11-26');
- assert.equal(SUPPLIER_PILOT_TOTAL_BUDGET_CENTS,1200);
+ assert.equal(SUPPLIER_PILOT_TOTAL_BUDGET_CENTS,1000);
  assert.equal(SUPPLIER_PILOT_BUDGET_APPROVED_AT,'2026-11-26');
  assert.equal(SUPPLIER_SPENDING_AUTHORIZED,false);
  assert.equal(REAL_PROVIDER_USAGE_ENABLED,false);
