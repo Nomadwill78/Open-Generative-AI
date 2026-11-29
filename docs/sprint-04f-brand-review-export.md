@@ -10,7 +10,7 @@ Route `/brands/kit?brand_id=<brand-id>`, linked from Brand Library.
 - Owner-editable design presets: Minimal, Editorial and Bold Impact.
 - Composition: 1:1 square, 4:5 portrait and 16:9 landscape.
 - CTA styling: Square, Rounded or Pill. Background: Solid, Soft or Contrast.
-- Primary and alternate approved logo selection from private, owned Brand Library. No arbitrary URL/image references.
+- Primary and alternate approved logo selection from private, owned Brand Library. No arbitrary URL/image references. The light and dark preview switch only renders the explicitly assigned variant on its intended surface; it does not substitute an unsuitable mark.
 - A responsive live UI preview renders brand colors, typography suggestions and a demo CTA locally without model calls or design file generation.
 - Settings saved in `public.nomad_brand_design_kits` via `public.nomad_save_brand_design`, an authenticated, owner-checking PostgreSQL function that verifies active owned logo assets.
 - No customer direct insert/update grant on design kit table. RLS restricts reads. Owner and cross-user SQL tests passed.
@@ -38,7 +38,7 @@ The private GET endpoint `/api/campaign-exports/[id]?format=pdf|csv|json|zip` of
 - A multi-page, text-based **PDF summary** with campaign context and all approved copy.
 - A UTF-8, Excel-compatible **CSV schedule**, escaping spreadsheet formula syntax.
 - A structured **JSON manifest** for internal reuse.
-- A **ZIP package** containing the PDF, CSV, JSON, eight individual copy drafts and up to six private authorized/owned/licensed brand reference files, prioritized by selected primary and alternate logos. ZIP sizes are capped at approximately 18 MiB.
+- A **ZIP package** containing the PDF, CSV, JSON, eight individual copy drafts and up to six private authorized/owned/licensed brand reference files, prioritized by selected primary and alternate logos. Assigned logo variants use `brand-references/logo-primary-light.jpg` and `brand-references/logo-alternate-dark.jpg` (or matching supported image extension); ZIP sizes are capped at approximately 18 MiB.
 
 **Critical approval gate:** All eight fixed deliverable slots must be present, each marked `approved`, and each must have a recorded revision version greater than 1. Incomplete or unapproved kits fail closed with HTTP 409. Downloads require a signed-in, verified owner. They use `Cache-Control: private, no-store` and attachment disposition. The backend accesses any brand references only through the owner's JWT and private Storage API. Nothing is sent, posted, bought or deployed to outside providers.
 
@@ -75,3 +75,11 @@ The PDF is intentionally lightweight and uses Helvetica with ASCII transliterati
 - Revisions are immutable in application grants but do not yet have administrator-only legal retention/hold policies.
 - Brand settings and linked references are not copied as final visual templates. Visual rendering beyond the designer demo requires a later graphics layout stage.
 - No content is automatically published, scheduled or emailed.
+
+## Nomad Consulting logo integration acceptance
+
+- Official supplied references: navy-on-white compass mark for light layouts; white-on-navy compass mark for dark layouts. Both are distinct assets, not dynamically recolored copies.
+- Upload of source JPGs still requires authenticated brand-owner session via `/brands`; no account storage upload or user authorization has been simulated.
+- Assign both uploaded assets in `/brands/kit`, then preview each surface. Missing alternate selection intentionally shows the brand-name fallback rather than a potentially invisible mark.
+- Approved campaign ZIP packages provide recognizable role-specific file names. Individual PDF summaries remain text-based and do not falsely imply that branded artwork has been rendered into PDF or social media files.
+- `tests/nomadStudioCommercialWorkflow.test.mjs` covers light/dark match selection and ZIP role naming. CI and signed-in browser acceptance should be assessed separately.
