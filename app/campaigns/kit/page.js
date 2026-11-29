@@ -1,0 +1,99 @@
+import Link from 'next/link';
+import {currentCustomer,supabaseRequest} from '../../../lib/commerce/auth-server';
+import {validateCampaignId,CAMPAIGN_TEMPLATES} from '../../../lib/generation/campaign-briefs.mjs';
+import {createCampaignProductionKit} from '../../../lib/generation/campaign-production-kit.mjs';
+import {initializeProductionKit,saveProductionAsset} from './actions';
+export const dynamic='force-dynamic';
+export const metadata={title:'Campaign Production Kit | Nomad Creative Studio'};
+const input='mt-2 w-full rounded-lg border border-white/25 bg-[#202124] p-3 text-white';
+const button='rounded-md bg-[#D4AF37] px-5 py-3 font-semibold text-black';
+const kindLabel={'social':'Social post','ad':'Advertisement','image-prompt':'Image brief','video-script':'Video script','email':'Email draft','schedule':'Content calendar'};
+export default async function CampaignKitPage({searchParams}){
+ const p=await searchParams;
+ const notice=p?.notice||'';
+ let id=null;
+ try{id=validateCampaignId(p?.campaign_id||'');}catch{}
+ const enabled=process.env.VERCEL_ENV==='preview'
+  && process.env.NOMAD_MOCK_DATABASE_REF==='srybidmpvzgddjvcxugz'
+  && process.env.NOMAD_SUPABASE_URL==='https://srybidmpvzgddjvcxugz.supabase.co';
+ const customer=await currentCustomer();
+ let brief=null,assets=[],error=false;
+ if(enabled&&customer&&id)try{
+  const uid=encodeURIComponent(customer.user.id);
+  const b=await supabaseRequest('/rest/v1/nomad_campaign_briefs?select=id,title,template_id,audience,objective,key_message,call_to_action,channels,tone,status,project_id,updated_at&id=eq.'+
+    encodeURIComponent(id)+'&user_id=eq.'+uid+'&limit=1',{token:customer.token});
+  brief=b?.[0]||null;
+  if(brief)assets=await supabaseRequest('/rest/v1/nomad_campaign_assets?select=id,asset_key,kind,title,body,channel,day_offset,status,source_brief_updated_at,updated_at&campaign_id=eq.'+
+    encodeURIComponent(id)+'&user_id=eq.'+uid+'&order=day_offset.asc&limit=20',{token:customer.token});
+ }catch{error=true;}
+ const drafts=brief?createCampaignProductionKit(brief):[];
+ const stale=brief&&assets.some(a=>new Date(a.source_brief_updated_at).getTime()<new Date(brief.updated_at).getTime());
+ return <main className="min-h-screen bg-[#101113] px-6 py-12 text-white">
+  <div className="mx-auto max-w-5xl space-y-7">
+   <header className="space-y-3">
+    <p className="text-xs font-semibold tracking-[.2em] text-[#D4AF37]">NOMAD CREATIVE STUDIO</p>
+    <h1 className="text-3xl font-bold">Campaign Production Kit</h1>
+    <nav className="flex gap-5 text-sm"><Link className="underline" href="/campaigns">Campaign workspace</Link><Link className="underline" href="/account">Account</Link><Link className="underline" href="/mock-studio">Mock studio</Link></nav>
+    <p className="max-w-3xl text-white/70">Eight coordinated deliverable drafts from one saved brief. This version uses original, rule-based templates, not paid AI generation. Review, customize and approve each item before external use.</p>
+   </header>
+   {!enabled&&<p role="alert" className="rounded border border-yellow-500/50 p-4">Production kits are available only in the protected sandbox Preview. They are disabled in production.</p>}
+   {!customer&&<p className="rounded border border-white/20 p-5">Sign in to access your private campaign kit. <Link href="/account" className="text-[#D4AF37] underline">Open account</Link></p>}
+   {customer&&!id&&<p role="alert">Select a saved campaign from your <Link href="/campaigns" className="underline">workspace</Link> to start a kit.</p>}
+   {error&&<p role="alert" className="rounded border border-red-500/50 p-4">Unable to load your campaign. No records were modified.</p>}
+   {notice==='created'&&<p role="status" className="rounded border border-green-500/50 p-4">Production kit saved to your workspace. Existing edits were preserved.</p>}
+   {notice==='saved'&&<p role="status" className="rounded border border-green-500/50 p-4">Draft changes saved.</p>}
+   {notice==='error'&&<p role="alert" className="rounded border border-yellow-500/50 p-4">The requested change could not be saved. Check your session and try again.</p>}
+   {notice==='invalid'&&<p role="alert">Please use 12–3,000 characters and a valid review status.</p>}
+   {customer&&id&&!brief&&!error&&enabled&&<p role="alert">Campaign not found or not accessible to this account.</p>}
+   {brief&&enabled&&<section className="rounded-xl border border-white/20 bg-[#1D1E21] p-6">
+    <p className="text-sm text-[#D4AF37]">{CAMPAIGN_TEMPLATES.find(t=>t.id===brief.template_id)?.name||'Campaign'}</p>
+    <h2 className="mt-1 text-2xl font-semibold">{brief.title}</h2>
+    <p className="mt-3 text-sm text-white/70">Goal: {brief.objective}</p>
+    <p className="mt-2 text-sm text-white/70">Audience: {brief.audience}</p>
+    <p className="mt-3 text-xs text-white/55">Deliverables are private drafts. No posts, ads or emails are published, and no supplier credits are charged.</p>
+   </section>}
+   {brief&&assets.length===0&&enabled&&<section className="space-y-5">
+    <div className="rounded-xl border border-white/20 p-5">
+      <h2 className="text-xl font-semibold">Ready-to-customize kit outline</h2>
+      <p className="mt-2 text-sm text-white/65">The drafts below are generated locally from your campaign brief. Save your kit to edit and track each deliverable.</p>
+      <ul className="mt-4 grid gap-2 sm:grid-cols-2">{drafts.map(a=><li key={a.key} className="rounded-lg border border-white/15 p-3">
+       <span className="text-xs text-[#D4AF37]">Day {a.day} · {kindLabel[a.kind]}</span><p className="mt-1 font-medium">{a.title}</p>
+      </li>)}</ul>
+      <form className="mt-5" action={initializeProductionKit}>
+       <input type="hidden" name="campaign_id" value={brief.id}/>
+       <button className={button}>Save eight draft deliverables</button>
+      </form>
+    </div>
+   </section>}
+   {brief&&assets.length>0&&enabled&&<section className="space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+     <h2 className="text-xl font-semibold">Your deliverables ({assets.length}/8)</h2>
+     <span className="rounded-full border border-white/25 px-3 py-1 text-xs text-white/70">Editable · not published</span>
+    </div>
+    {stale&&<p role="status" className="rounded border border-yellow-600/50 p-4 text-sm">The source campaign brief has changed since this kit was created. Your existing edits are preserved. Review each draft against the latest brief before approving.</p>}
+    {assets.map(a=><article key={a.id} className="rounded-xl border border-white/20 bg-[#1D1E21] p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+       <div><p className="text-xs uppercase tracking-wide text-[#D4AF37]">Day {a.day_offset} · {kindLabel[a.kind]} · {a.channel}</p>
+        <h3 className="mt-1 text-lg font-semibold">{a.title}</h3></div>
+       <span className="rounded-full border border-white/25 px-3 py-1 text-xs capitalize">{a.status}</span>
+      </div>
+      <form action={saveProductionAsset} className="mt-4 space-y-4">
+       <input type="hidden" name="campaign_id" value={brief.id}/>
+       <input type="hidden" name="asset_id" value={a.id}/>
+       <label className="block text-sm text-white/85">Editable content
+        <textarea className={input} name="body" rows={a.kind==='schedule'?11:7} minLength={12} maxLength={3000} defaultValue={a.body} required/>
+       </label>
+       <div className="flex flex-wrap items-end justify-between gap-3">
+        <label className="block text-sm text-white/85">Review status
+         <select className={input} name="status" defaultValue={a.status}>
+          <option value="draft">Draft</option><option value="review">Needs review</option><option value="approved">Approved</option>
+         </select>
+        </label>
+        <button className={button}>Save this item</button>
+       </div>
+      </form>
+     </article>)}
+   </section>}
+  </div>
+ </main>;
+}
