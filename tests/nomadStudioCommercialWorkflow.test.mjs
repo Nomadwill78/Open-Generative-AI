@@ -98,7 +98,7 @@ test('ZIP export names assigned light and dark brand marks, rejecting unsafe IDs
  assert.throws(()=>brandReferenceExportName(reference('../../evil'),d),/Invalid brand reference/);
  assert.throws(()=>brandReferenceExportName({...reference(light),mime_type:'image/svg+xml'},d),/Invalid brand reference/);
  const route=readFileSync(new URL('../app/api/campaign-exports/[id]/route.js',import.meta.url),'utf8');
- assert.match(route,/brandReferenceExportName\\(a,design\\)/);
+ assert(route.includes('brandReferenceExportName(a,design)'));
 });
 test('ZIP archive has correct local headers, DEFLATE content and safe filenames',()=>{
  const context={brief:brief(),assets:assets(),brand:brand(),design:design()};
