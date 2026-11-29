@@ -117,7 +117,10 @@ export default async function CampaignsPage({searchParams}){
        <div className="flex flex-wrap items-start justify-between gap-2"><strong>{c.title}</strong><span className="rounded-full border border-white/30 px-2 py-1 text-xs capitalize">{c.status}</span></div>
        <p className="mt-2 line-clamp-2 text-sm text-white/65">{c.objective}</p>
        <p className="mt-2 text-xs text-[#D4AF37]">{CAMPAIGN_TEMPLATES.find(t=>t.id===c.template_id)?.name||'Campaign'} · {(c.channels||[]).join(', ')}</p>
-       <Link href={'/campaigns?edit='+encodeURIComponent(c.id)} className="mt-3 inline-block text-sm underline">Open and edit brief</Link>
+       <div className="mt-3 flex flex-wrap gap-4 text-sm">
+        <Link href={'/campaigns?edit='+encodeURIComponent(c.id)} className="underline">Edit brief</Link>
+        <Link href={'/campaigns/kit?campaign_id='+encodeURIComponent(c.id)} className="font-semibold text-[#D4AF37] underline">Open production kit</Link>
+       </div>
       </li>)}</ul>}
      <p className="text-sm text-white/55">Campaign status is organizational only. Marking a brief ready does not publish it or initiate an AI job.</p>
     </section>
