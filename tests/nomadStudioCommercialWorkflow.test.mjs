@@ -97,6 +97,7 @@ test('ZIP archive has correct local headers, DEFLATE content and safe filenames'
 test('Database permissions enforce private, audited reviews and private brand kits',()=>{
  const brands=readFileSync(new URL('../db/generation/sprint-04f-brand-designer.sql',import.meta.url),'utf8');
  const reviews=readFileSync(new URL('../db/generation/sprint-04f-creative-reviews.sql',import.meta.url),'utf8');
+ const locked=readFileSync(new URL('../db/generation/sprint-04f-locked-kit-seeding.sql',import.meta.url),'utf8');
  const route=readFileSync(new URL('../app/api/campaign-exports/[id]/route.js',import.meta.url),'utf8');
  assert.match(brands,/nomad_design_owner_read/);
  assert.match(brands,/nomad_save_brand_design/);
@@ -104,6 +105,9 @@ test('Database permissions enforce private, audited reviews and private brand ki
  assert.match(reviews,/nomad_versions_owner_read/);
  assert.match(reviews,/nomad_asset_review_notes/);
  assert.match(reviews,/revoke update\(body,status,updated_at\)/);
+ assert.match(locked,/revoke insert on public.nomad_campaign_assets from authenticated/);
+ assert.match(locked,/nomad_create_campaign_kit/);
+ assert.match(locked,/security definer set search_path=''/);
  assert.match(reviews,/Only unchanged reviewed copy may be approved/);
  assert.match(route,/requireApprovedCampaign/);
  assert.match(route,/currentCustomer/);
