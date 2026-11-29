@@ -9,7 +9,10 @@ function credentials(form){
 }
 export async function register(form){
  try{await supabaseRequest('/auth/v1/signup',{method:'POST',body:credentials(form)});}
- catch{redirect('/account?notice=registration');}
+ catch(error){
+  if(error?.status===429)redirect('/account?notice=registration-limited');
+  redirect('/account?notice=registration');
+ }
  redirect('/account?notice=registration');
 }
 export async function login(form){

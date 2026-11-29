@@ -29,6 +29,7 @@ export default async function Account({searchParams}){
  {notice==='payment-pending'&&<p role="status">Test payment submitted. Verify your payment below while signed in.</p>}
  {notice==='payment-confirmed'&&<p role="status">Test payment verified. Your wallet reflects the credited purchase.</p>}
  {notice==='payment-error'&&<p role="alert">Unable to verify this test payment. Contact support or retry using your checkout session ID.</p>}
+ {notice==='registration-limited'&&<p role="alert">Registration is temporarily rate limited. Please try again later.</p>}
  {notice==='registration'&&<p role="status">If registration is available, check your email for verification before signing in.</p>}
  {notice==='login'&&<p role="alert">Unable to sign in. Verify your email and credentials, or try again later.</p>}
  {notice==='project'&&<p role="alert">Unable to create project. Check the title and try again.</p>}
