@@ -1,5 +1,8 @@
 -- Sprint 4D: Customer-owned campaign production kits. Isolated sandbox only.
 -- Entire workflow is deterministic copy planning: NO AI supplier or paid generation.
+-- Required for composite ownership and cascading deletes.
+alter table public.nomad_campaign_briefs
+ add constraint nomad_campaign_id_owner_unique unique(id,user_id);
 create table public.nomad_campaign_assets (
  id uuid primary key default gen_random_uuid(),
  campaign_id uuid not null,
@@ -20,9 +23,6 @@ create table public.nomad_campaign_assets (
   references public.nomad_campaign_briefs(id,user_id) on delete cascade,
  unique(campaign_id,asset_key)
 );
--- Required for composite ownership and cascading deletes.
-alter table public.nomad_campaign_briefs
- add constraint nomad_campaign_id_owner_unique unique(id,user_id);
 create index nomad_campaign_assets_owner_recent
  on public.nomad_campaign_assets(user_id,campaign_id,day_offset,created_at);
 alter table public.nomad_campaign_assets enable row level security;
