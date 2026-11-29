@@ -69,7 +69,8 @@ export async function GET(request,{params}){
   let bytes=entries.reduce((total,x)=>total+x.data.byteLength,0);
   if(brand&&references.length){
    const preferred=[design?.primary_logo_id,design?.alternate_logo_id].filter(Boolean);
-   references.sort((a,b)=>preferred.indexOf(b.id)-preferred.indexOf(a.id));
+   const rank=id=>{const n=preferred.indexOf(id);return n<0?99:n;};
+   references.sort((a,b)=>rank(a.id)-rank(b.id));
    for(const a of references.slice(0,CAMPAIGN_EXPORT_MAX_REFERENCES)){
     const ext=BRAND_ASSET_MIME[a.mime_type];
     if(!ext||!Number.isInteger(a.byte_size)||a.byte_size<1||
