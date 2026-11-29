@@ -19,12 +19,13 @@ export default async function CampaignsPage({searchParams}){
  const enabled=process.env.VERCEL_ENV==='preview'
    && process.env.NOMAD_MOCK_DATABASE_REF==='srybidmpvzgddjvcxugz'
    && process.env.NOMAD_SUPABASE_URL==='https://srybidmpvzgddjvcxugz.supabase.co';
- let campaigns=[],projects=[],failed=false;
+ let campaigns=[],projects=[],brands=[],failed=false;
  if(customer&&enabled)try{
   const uid=encodeURIComponent(customer.user.id);
-  [campaigns,projects]=await Promise.all([
-   supabaseRequest('/rest/v1/nomad_campaign_briefs?select=id,project_id,template_id,title,audience,objective,key_message,call_to_action,channels,tone,status,created_at,updated_at&user_id=eq.'+uid+'&order=updated_at.desc&limit=75',{token:customer.token}),
-   supabaseRequest('/rest/v1/nomad_projects?select=id,title&user_id=eq.'+uid+'&order=created_at.desc&limit=100',{token:customer.token})
+  [campaigns,projects,brands]=await Promise.all([
+   supabaseRequest('/rest/v1/nomad_campaign_briefs?select=id,project_id,brand_id,template_id,title,audience,objective,key_message,call_to_action,channels,tone,status,created_at,updated_at&user_id=eq.'+uid+'&order=updated_at.desc&limit=75',{token:customer.token}),
+   supabaseRequest('/rest/v1/nomad_projects?select=id,title&user_id=eq.'+uid+'&order=created_at.desc&limit=100',{token:customer.token}),
+   supabaseRequest('/rest/v1/nomad_brand_profiles?select=id,name,status&user_id=eq.'+uid+'&order=updated_at.desc&limit=60',{token:customer.token})
   ]);
  }catch{failed=true;}
  const selected=campaigns.find(c=>c.id===requestedId)||null;
@@ -35,7 +36,7 @@ export default async function CampaignsPage({searchParams}){
     <div><p className="text-xs font-semibold tracking-[.2em] text-[#D4AF37]">NOMAD CREATIVE STUDIO</p>
      <h1 className="mt-2 text-3xl font-bold">Campaign Workspace</h1></div>
     <div className="flex flex-wrap gap-4 text-sm"><Link className="underline" href="/account">My account</Link>
-     <Link className="underline" href="/mock-studio">Mock studio</Link><Link className="underline" href="/provider-pricing">Proposed pricing</Link></div>
+     <Link className="underline" href="/mock-studio">Mock studio</Link><Link className="underline" href="/provider-pricing">Proposed pricing</Link><Link className="underline text-[#D4AF37]" href="/brands">Brand library</Link></div>
    </div>
    <p className="max-w-3xl text-white/70">Plan the campaign before generating anything. Capture your audience, campaign goal, main message and calls to action. These are private, editable briefs, not AI-generated content. No supplier API requests, billing or real media generation occur here.</p>
    {!enabled&&<p role="alert" className="rounded-md border border-yellow-500/50 p-4">This workspace is available only in the isolated development Preview. It is disabled for production.</p>}
@@ -75,6 +76,14 @@ export default async function CampaignsPage({searchParams}){
         <option value="">Standalone campaign</option>
         {projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}
        </select>
+      </label>
+      <label className={label}>Brand profile (optional)
+       <select className={input} name="brand_id" defaultValue={defaults.brand_id||''}>
+        <option value="">No brand profile</option>
+        {brands.filter(b=>b.status==='active'||b.id===defaults.brand_id).map(b=>
+         <option key={b.id} value={b.id}>{b.name}{b.status==='archived'?' (archived)':''}</option>)}
+       </select>
+       <span className="mt-2 block text-xs text-white/55">The selected brand will guide future campaign-kit drafts. <Link className="underline text-[#D4AF37]" href="/brands">Manage brands</Link></span>
       </label>
       <label className={label}>Target audience
        <textarea className={input} name="audience" rows={3} minLength={8} maxLength={1000} required defaultValue={defaults.audience||''} placeholder="Who should see this campaign and what motivates them?"/>
@@ -116,6 +125,7 @@ export default async function CampaignsPage({searchParams}){
       <ul className="space-y-3">{campaigns.map(c=><li key={c.id} className="rounded-xl border border-white/20 p-4">
        <div className="flex flex-wrap items-start justify-between gap-2"><strong>{c.title}</strong><span className="rounded-full border border-white/30 px-2 py-1 text-xs capitalize">{c.status}</span></div>
        <p className="mt-2 line-clamp-2 text-sm text-white/65">{c.objective}</p>
+       {c.brand_id&&<p className="mt-1 text-xs text-white/55">Brand: {brands.find(b=>b.id===c.brand_id)?.name||'Archived brand'}</p>}
        <p className="mt-2 text-xs text-[#D4AF37]">{CAMPAIGN_TEMPLATES.find(t=>t.id===c.template_id)?.name||'Campaign'} · {(c.channels||[]).join(', ')}</p>
        <div className="mt-3 flex flex-wrap gap-4 text-sm">
         <Link href={'/campaigns?edit='+encodeURIComponent(c.id)} className="underline">Edit brief</Link>
