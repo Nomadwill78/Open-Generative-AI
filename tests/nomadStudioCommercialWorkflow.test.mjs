@@ -7,7 +7,7 @@ import {validateBrandDesign,designFromForm,logoForPreviewSurface} from '../lib/g
 import {createCampaignProductionKit} from '../lib/generation/campaign-production-kit.mjs';
 import {
  requireApprovedCampaign,exportCampaignPdf,exportCalendarCsv,campaignManifest,
- makeCampaignZip,campaignTextEntries,safeExportName
+ makeCampaignZip,campaignTextEntries,safeExportName,brandReferenceExportName
 } from '../lib/generation/campaign-export.mjs';
 
 const campaignId=randomUUID();
@@ -87,6 +87,18 @@ test('Approved exports produce valid PDF, Unicode-safe CSV and manifest',()=>{
  assert.equal(manifest.assets.length,8);
  assert.equal(manifest.design.preset,'editorial');
  assert.equal(manifest.brand.name,'Community Impact');
+});
+test('ZIP export names assigned light and dark brand marks, rejecting unsafe IDs',()=>{
+ const light=randomUUID(),dark=randomUUID(),other=randomUUID();
+ const d={primary_logo_id:light,alternate_logo_id:dark};
+ const reference=(id)=>({id,mime_type:'image/jpeg'});
+ assert.equal(brandReferenceExportName(reference(light),d),'brand-references/logo-primary-light.jpg');
+ assert.equal(brandReferenceExportName(reference(dark),d),'brand-references/logo-alternate-dark.jpg');
+ assert.equal(brandReferenceExportName(reference(other),d),'brand-references/'+other+'.jpg');
+ assert.throws(()=>brandReferenceExportName(reference('../../evil'),d),/Invalid brand reference/);
+ assert.throws(()=>brandReferenceExportName({...reference(light),mime_type:'image/svg+xml'},d),/Invalid brand reference/);
+ const route=readFileSync(new URL('../app/api/campaign-exports/[id]/route.js',import.meta.url),'utf8');
+ assert.match(route,/brandReferenceExportName\\(a,design\\)/);
 });
 test('ZIP archive has correct local headers, DEFLATE content and safe filenames',()=>{
  const context={brief:brief(),assets:assets(),brand:brand(),design:design()};
