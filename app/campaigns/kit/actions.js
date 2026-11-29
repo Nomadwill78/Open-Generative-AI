@@ -49,20 +49,23 @@ export async function saveProductionAsset(form){
  const customer=await currentCustomer();
  if(!customer)redirect('/account?notice=login');
  const id=campaignId(form);
- const assetId=String(form.get('asset_id')||'');
- let validAssetId;
- try{validAssetId=validateCampaignId(assetId);}catch{redirect(view(id,'invalid'));}
+ let assetId;
+ try{assetId=validateCampaignId(String(form.get('asset_id')||''));}
+ catch{redirect(view(id,'invalid'));}
  const body=String(form.get('body')||'').trim();
- const status=String(form.get('status')||'');
- if(body.length<12||body.length>3000||!['draft','review','approved'].includes(status))
+ const action=String(form.get('review_action')||'');
+ const note=String(form.get('note')||'').trim();
+ if(!['save','submit','approve','request_changes','reopen','comment'].includes(action)
+  ||note.length>1200||(action!=='comment'&&(body.length<12||body.length>3000)))
   redirect(view(id,'invalid'));
  try{
-  // Scope every update to the owner AND the selected campaign and asset.
-  await supabaseRequest('/rest/v1/nomad_campaign_assets?id=eq.'+
-   encodeURIComponent(validAssetId)+'&campaign_id=eq.'+encodeURIComponent(id)+
-   '&user_id=eq.'+encodeURIComponent(customer.user.id),{
-   method:'PATCH',token:customer.token,body:{body,status}
+  // All writes are serializable under the locked row; direct owner PATCH is denied.
+  await supabaseRequest('/rest/v1/rpc/nomad_change_asset',{
+   method:'POST',token:customer.token,
+   body:{p_campaign:id,p_asset:assetId,p_action:action,p_body:body,p_note:note}
   });
  }catch{redirect(view(id,'error'));}
- redirect(view(id,'saved'));
+ redirect(view(id,action==='approve'?'approved':action==='submit'?'review':
+  action==='comment'?'commented':action==='request_changes'?'changes':
+  action==='reopen'?'reopened':'saved'));
 }
