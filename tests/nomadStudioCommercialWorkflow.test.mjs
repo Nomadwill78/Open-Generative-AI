@@ -55,7 +55,7 @@ test('Logo previews only show a matching light or dark assigned variant',()=>{
  assert.match(ui,/logoForPreviewSurface/);
  assert.match(ui,/Light background/);
  assert.match(ui,/Dark background/);
- assert.match(ui,/api\\/brand-assets\\//);
+ assert(ui.includes('/api/brand-assets/'));
 });
 test('Brand draft generation includes layout and voice but never supplier calls',()=>{
  const kit=createCampaignProductionKit(brief(),brand(),design());
