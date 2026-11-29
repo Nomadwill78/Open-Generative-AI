@@ -14,11 +14,13 @@ export default function BrandDesigner({brand,logos,design}){
  const [background,setBackground]=useState(design?.background_style||'soft');
  const [primary,setPrimary]=useState(design?.primary_logo_id||'');
  const [alternate,setAlternate]=useState(design?.alternate_logo_id||'');
- const image=logos.find(x=>x.id===primary);
- const bg=background==='solid'?brand.primary_color:
-  background==='contrast'?brand.secondary_color:'#202124';
- const foreground=background==='contrast'?brand.primary_color:
-  brand.secondary_color;
+ const [previewSurface,setPreviewSurface]=useState('light');
+ // Primary is the light-background logo; alternate is the dark-background logo.
+ // Preview-only selection never changes the saved brand kit or triggers supplier usage.
+ const selectedLogo=previewSurface==='dark'?(alternate||primary):(primary||alternate);
+ const image=logos.find(x=>x.id===selectedLogo);
+ const bg=previewSurface==='light'?brand.secondary_color:brand.primary_color;
+ const foreground=previewSurface==='light'?brand.primary_color:brand.secondary_color;
  const ratio=layout==='square'?'1/1':layout==='portrait'?'4/5':'16/9';
  const radius=buttonStyle==='square'?'0':buttonStyle==='pill'?'999px':'12px';
  return <div className="grid gap-7 lg:grid-cols-[1fr_1fr]">
@@ -51,13 +53,14 @@ export default function BrandDesigner({brand,logos,design}){
      </select>
     </label>
    </div>
-   <label className={label}>Primary logo
+   <p className="text-sm text-white/70">For the supplied Nomad Consulting marks, select the navy-on-white logo as the primary (light-background) version and the white-on-navy logo as the alternate (dark-background) version. Both remain private assets in your Brand Library.</p>
+   <label className={label}>Primary logo (light backgrounds)
     <select name="primary_logo_id" className={field} value={primary} onChange={e=>setPrimary(e.target.value)}>
      <option value="">No logo selected</option>
      {logos.filter(x=>x.id!==alternate).map(x=><option key={x.id} value={x.id}>{x.title}</option>)}
     </select>
    </label>
-   <label className={label}>Alternate logo
+   <label className={label}>Alternate logo (dark backgrounds)
     <select name="alternate_logo_id" className={field} value={alternate} onChange={e=>setAlternate(e.target.value)}>
      <option value="">No alternate logo</option>
      {logos.filter(x=>x.id!==primary).map(x=><option key={x.id} value={x.id}>{x.title}</option>)}
@@ -68,7 +71,12 @@ export default function BrandDesigner({brand,logos,design}){
   <section className="space-y-5">
    <div className="rounded-xl border border-white/20 p-5">
     <h2 className="text-xl font-semibold">Live design preview</h2>
-    <p className="mt-2 text-sm text-white/60">Illustrative brand layout, not AI-generated artwork.</p>
+    <p className="mt-2 text-sm text-white/60">Illustrative brand layout, not AI-generated artwork. Switch surfaces to verify logo legibility before approving a campaign.</p>
+    <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Preview background">
+     {[{id:'light',label:'Light background'},{id:'dark',label:'Dark background'}].map(x=><button
+       key={x.id} type="button" onClick={()=>setPreviewSurface(x.id)} aria-pressed={previewSurface===x.id}
+       className={'rounded-md border px-3 py-2 text-sm '+(previewSurface===x.id?'border-[#D4AF37] text-[#D4AF37]':'border-white/30 text-white/75')}>{x.label}</button>)}
+    </div>
     <div className="mx-auto mt-5 overflow-hidden rounded-lg border border-white/30"
      style={{maxWidth:480,aspectRatio:ratio,background:bg,color:foreground}}>
      <div className="flex h-full flex-col justify-between gap-5 p-6 sm:p-8">
@@ -92,6 +100,7 @@ export default function BrandDesigner({brand,logos,design}){
       <span className="text-xs opacity-70">{brand.website_url||brand.name}</span>
      </div>
     </div>
+    <p className="mt-3 text-xs text-white/60">{previewSurface==='light'?'Primary logo preview on light background':'Alternate logo preview on dark background'} · {image?image.title:'No logo selected for this surface'} · Background treatment: {background}</p>
    </div>
    <div className="rounded-xl border border-white/20 p-5">
     <h3 className="font-semibold">Saved identity</h3>
