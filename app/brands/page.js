@@ -73,7 +73,7 @@ export default async function BrandLibraryPage({searchParams}){
        <h2 className="text-xl font-semibold">{editing?'Edit brand identity':'Create brand identity'}</h2>
        {editing&&<Link href={'/brands/kit?brand_id='+encodeURIComponent(editing.id)} className="rounded-lg border border-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#D4AF37]">Open Brand Kit Designer</Link>}
       </div>
-      <form action={saveBrandProfile} className="space-y-5">
+      <form key={editing?.id||"new-brand"} action={saveBrandProfile} className="space-y-5">
        {editing&&<input type="hidden" name="brand_id" value={editing.id}/>}
        <div className="grid gap-4 md:grid-cols-2">
         {fields.slice(0,3).map(f=><label key={f.key} className={label}>{f.title}
