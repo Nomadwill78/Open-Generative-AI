@@ -57,8 +57,7 @@ create table public.nomad_brand_assets (
  rights text not null check(rights in ('owned','licensed','authorized')),
  notes text not null default '' check(char_length(notes)<=600),
  tags text[] not null default array[]::text[] check(
-  cardinality(tags)<=8 and
-  (select every(char_length(tag) between 1 and 30) from unnest(tags) as tag)
+  cardinality(tags)<=8 and char_length(array_to_string(tags,','))<=248
  ),
  status text not null default 'active' check(status in ('active','archived')),
  created_at timestamptz not null default now(),
