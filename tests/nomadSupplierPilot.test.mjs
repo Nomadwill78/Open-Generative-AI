@@ -51,7 +51,14 @@ test('USD database admission is transactional, service-only, and denied by defau
  assert.match(file,/where singleton=true for update/);
  assert.match(file,/if not b.spending_authorized or not b.generation_enabled/);
  assert.match(file,/Supplier USD budget exceeded/);
- assert.match(file,/on conflict/i.test(file)?/idempotency/i:/Supplier idempotency conflict/);
+ assert.match(file,/Supplier idempotency conflict/);
+ const settled=readFileSync(new URL('../db/generation/sprint-04b-offline-settlement.sql',import.meta.url),'utf8');
+ assert.match(settled,/already-reserved supplier jobs/);
+ assert.doesNotMatch(settled,/if not b.spending_authorized/);
+ const monitor=readFileSync(new URL('../db/generation/sprint-04b-supplier-monitoring.sql',import.meta.url),'utf8');
+ assert.match(monitor,/nomad-supplier-ops-scan/);
+ assert.match(monitor,/supplier_budget/);
+ assert.match(monitor,/supplier_stale/);
  assert.match(file,/revoke all on function public\.nomad_supplier_reserve/);
  assert.match(file,/grant execute on function public\.nomad_supplier_reserve/);
  assert.match(helper,/security definer/);
