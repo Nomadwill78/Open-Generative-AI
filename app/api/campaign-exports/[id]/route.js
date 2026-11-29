@@ -4,7 +4,7 @@ import {brandStorageFetch,brandStorageObjectEndpoint} from '../../../../lib/gene
 import {
  requireApprovedCampaign,exportCalendarCsv,exportCampaignPdf,
  campaignManifest,makeCampaignZip,campaignTextEntries,safeExportName,
- CAMPAIGN_EXPORT_MAX_REFERENCES,CAMPAIGN_EXPORT_MAX_BYTES
+ CAMPAIGN_EXPORT_MAX_REFERENCES,CAMPAIGN_EXPORT_MAX_BYTES,brandReferenceExportName
 } from '../../../../lib/generation/campaign-export.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -59,6 +59,7 @@ export async function GET(request,{params}){
    {name:'README.txt',data:Buffer.from(
     'Nomad Creative Studio - Approved campaign files\n'+
     'Contents: PDF summary, CSV schedule, JSON manifest, eight text drafts and up to six owned/licensed reference files.\n'+
+    'Selected marks: brand-references/logo-primary-light and brand-references/logo-alternate-dark (when available).\n'+
     'Reference media rights are self-attested by the account owner. Recheck actual license terms before use.\n'+
     'No posts, emails, paid ads, or AI generation are triggered by this export.\n','utf8')},
    {name:'summary.pdf',data:exportCampaignPdf(context)},
@@ -81,7 +82,7 @@ export async function GET(request,{params}){
     const file=Buffer.from(await response.arrayBuffer());
     if(file.byteLength!==a.byte_size||detectBrandFile(file).mime!==a.mime_type)
      throw new Error('Private reference file invalid');
-    entries.push({name:'brand-references/'+a.id+ext,data:file});
+    entries.push({name:brandReferenceExportName(a,design),data:file});
     bytes+=file.length;
    }
   }
