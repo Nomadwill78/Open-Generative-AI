@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {inflateRawSync} from 'node:zlib';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {validateBrandDesign,designFromForm} from '../lib/generation/brand-design.mjs';
+import {validateBrandDesign,designFromForm,logoForPreviewSurface} from '../lib/generation/brand-design.mjs';
 import {createCampaignProductionKit} from '../lib/generation/campaign-production-kit.mjs';
 import {
  requireApprovedCampaign,exportCampaignPdf,exportCalendarCsv,campaignManifest,
@@ -42,6 +42,20 @@ test('Brand Kit Designer validates choices and nonduplicate owner logo reference
  assert.throws(()=>validateBrandDesign({...design(),primary_logo_id:id,alternate_logo_id:id}),/must differ/);
  const form=new FormData();for(const [k,v] of Object.entries(design()))form.set(k,v??'');
  assert.equal(designFromForm(form).layout,'portrait');
+});
+test('Logo previews only show a matching light or dark assigned variant',()=>{
+ const light=randomUUID(),dark=randomUUID();
+ const kit={primary_logo_id:light,alternate_logo_id:dark};
+ assert.equal(logoForPreviewSurface(kit,'light'),light);
+ assert.equal(logoForPreviewSurface(kit,'dark'),dark);
+ assert.equal(logoForPreviewSurface({...kit,alternate_logo_id:null},'dark'),null);
+ assert.equal(logoForPreviewSurface({...kit,primary_logo_id:null},'light'),null);
+ assert.throws(()=>logoForPreviewSurface(kit,'unknown'),/Invalid preview surface/);
+ const ui=readFileSync(new URL('../app/brands/kit/BrandDesigner.js',import.meta.url),'utf8');
+ assert.match(ui,/logoForPreviewSurface/);
+ assert.match(ui,/Light background/);
+ assert.match(ui,/Dark background/);
+ assert.match(ui,/api\\/brand-assets\\//);
 });
 test('Brand draft generation includes layout and voice but never supplier calls',()=>{
  const kit=createCampaignProductionKit(brief(),brand(),design());
