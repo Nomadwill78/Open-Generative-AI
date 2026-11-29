@@ -60,7 +60,7 @@ export default async function CampaignsPage({searchParams}){
       <h2 className="text-xl font-semibold">{selected?'Edit your campaign':'Create a new campaign'}</h2>
       {selected&&<Link href="/campaigns" className="text-sm text-[#D4AF37] underline">New brief</Link>}
      </div>
-     <form action={saveCampaignBrief} className="space-y-5">
+     <form key={selected?.id||"new-campaign"} action={saveCampaignBrief} className="space-y-5">
       {selected&&<input type="hidden" name="campaign_id" value={selected.id}/>}
       <label className={label}>Campaign template
        <select name="template_id" defaultValue={defaults.template_id||'small-business'} disabled={Boolean(selected)} className={input}>
