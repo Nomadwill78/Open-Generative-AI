@@ -36,7 +36,7 @@ export default async function CampaignsPage({searchParams}){
     <div><p className="text-xs font-semibold tracking-[.2em] text-[#D4AF37]">NOMAD CREATIVE STUDIO</p>
      <h1 className="mt-2 text-3xl font-bold">Campaign Workspace</h1></div>
     <div className="flex flex-wrap gap-4 text-sm"><Link className="underline" href="/account">My account</Link>
-     <Link className="underline" href="/mock-studio">Mock studio</Link><Link className="underline" href="/provider-pricing">Proposed pricing</Link><Link className="underline text-[#D4AF37]" href="/brands">Brand library</Link></div>
+     <Link className="underline" href="/mock-studio">Mock studio</Link><Link className="underline" href="/provider-pricing">Proposed pricing</Link><Link className="underline text-[#D4AF37]" href="/brands">Brand library</Link><Link className="underline text-[#D4AF37]" href="/campaigns/review">Creative Review Center</Link></div>
    </div>
    <p className="max-w-3xl text-white/70">Plan the campaign before generating anything. Capture your audience, campaign goal, main message and calls to action. These are private, editable briefs, not AI-generated content. No supplier API requests, billing or real media generation occur here.</p>
    {!enabled&&<p role="alert" className="rounded-md border border-yellow-500/50 p-4">This workspace is available only in the isolated development Preview. It is disabled for production.</p>}
