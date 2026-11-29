@@ -3,13 +3,16 @@ import {randomUUID} from 'node:crypto';
 import {currentCustomer,supabaseRequest} from '../../lib/commerce/auth-server';
 import {mockGatewayEnabled} from '../../lib/generation/gateway-server.mjs';
 import {MOCK_MODELS} from '../../lib/generation/mock-contract.mjs';
-import {generateMock,runSignedInRateLimitCheck} from './actions';
+import {generateMock,runSignedInRateLimitCheck,checkSupplierKeys} from './actions';
 export const dynamic='force-dynamic';
 export const metadata={title:'Mock Generation | Nomad Creative Studio'};
 const field='w-full rounded border border-white/25 bg-[#202124] p-3';
 const button='rounded bg-[#D4AF37] px-5 py-3 font-semibold text-black disabled:opacity-50';
 export default async function MockStudio({searchParams}){
- const notice=(await searchParams)?.notice;
+ const params=await searchParams;
+ const notice=params?.notice;
+ const geminiStatus=params?.gemini==='1';
+ const falStatus=params?.fal==='1';
  const customer=await currentCustomer();
  const enabled=mockGatewayEnabled();
  let jobs=[],balance=null,projects=[],unavailable=false;
@@ -39,12 +42,25 @@ export default async function MockStudio({searchParams}){
    {notice==='rate_check_pass'&&<p role="status" className="rounded border border-green-500 p-4">Signed-in rate-limit browser check PASSED: five mock image requests succeeded and the sixth was blocked. On a clean window, exactly 125 synthetic credits were charged. No paid AI provider was contacted.</p>}
    {notice==='rate_check_partial'&&<p role="alert" className="rounded border border-yellow-600 p-4">The rate-limit check could not confirm the full five-success/one-block sequence, possibly because this account already had requests in the current window. Check recent jobs and try in a fresh minute only if needed.</p>}
    {notice==='rate_check_window'&&<p role="status" className="rounded border border-yellow-600 p-4">The test was not started near the minute boundary. Try again at the beginning of a fresh minute.</p>}
+   {notice==='credential_error'&&<p role="alert">The no-spend key check could not finish. No supplier was contacted.</p>}
+   {notice==='credential_checked'&&<div role="status" className="rounded border border-white/25 p-4">
+      <p><strong>Google Gemini:</strong> {geminiStatus?'Configured':'Not detected under GEMINI_API_KEY'}</p>
+      <p><strong>fal:</strong> {falStatus?'Configured':'Not detected under FAL_KEY'}</p>
+      <p className="text-white/70">Presence check only. Key validity was not tested with a paid provider request.</p>
+   </div>}
    {notice==='disabled'&&<p role="alert">The isolated mock gateway is not enabled.</p>}
    {!customer?<p><Link href="/account" className="underline">Sign in to continue.</Link></p>:<>
     <div className="rounded-xl border border-white/20 p-5">
       <p className="text-white/70">Available sandbox credits</p>
       <p className="text-3xl text-[#D4AF37]">{balance===null?'Unavailable':balance.toLocaleString('en-US')}</p>
     </div>
+    <section className="space-y-3 rounded-xl border border-white/20 p-5">
+      <h2 className="text-xl font-semibold">Supplier key readiness</h2>
+      <p className="text-white/70">Check whether GEMINI_API_KEY and FAL_KEY are available in the isolated Supabase Edge Function environment. No API key value is displayed, no supplier is contacted and no synthetic credits are consumed.</p>
+      <form action={checkSupplierKeys}>
+        <button className={button} disabled={!enabled}>Check supplier keys (no spend)</button>
+      </form>
+    </section>
     <form action={generateMock} className="space-y-4 rounded-xl border border-white/20 p-5">
       <h2 className="text-xl font-semibold">New simulated generation</h2>
       <input type="hidden" name="request_key" value={randomUUID()}/>
