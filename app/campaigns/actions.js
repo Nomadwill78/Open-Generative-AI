@@ -26,7 +26,7 @@ export async function saveCampaignBrief(form){
      body:{title:validated.title,audience:validated.audience,
       objective:validated.objective,key_message:validated.key_message,
       call_to_action:validated.call_to_action,channels:validated.channels,
-      tone:validated.tone,status:validated.status},
+      tone:validated.tone,status:validated.status,brand_id:validated.brand_id},
    });
    // Preserve original project and template on update; editing changes require a new brief.
    void result;
