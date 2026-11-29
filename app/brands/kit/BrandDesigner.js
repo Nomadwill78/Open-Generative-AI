@@ -19,7 +19,9 @@ export default function BrandDesigner({brand,logos,design}){
  // Preview-only selection never changes the saved brand kit or triggers supplier usage.
  const selectedLogo=previewSurface==='dark'?(alternate||primary):(primary||alternate);
  const image=logos.find(x=>x.id===selectedLogo);
- const bg=previewSurface==='light'?brand.secondary_color:brand.primary_color;
+ const bg=background==='soft'
+  ?(previewSurface==='light'?'#F4F5F7':'#202124')
+  :(previewSurface==='light'?brand.secondary_color:brand.primary_color);
  const foreground=previewSurface==='light'?brand.primary_color:brand.secondary_color;
  const ratio=layout==='square'?'1/1':layout==='portrait'?'4/5':'16/9';
  const radius=buttonStyle==='square'?'0':buttonStyle==='pill'?'999px':'12px';
