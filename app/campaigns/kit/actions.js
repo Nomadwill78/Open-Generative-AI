@@ -16,7 +16,7 @@ function campaignId(form){
 }
 const view=(id,notice)=>base+'?campaign_id='+encodeURIComponent(id)+'&notice='+notice;
 async function ownedBrief(customer,id){
- const rows=await supabaseRequest('/rest/v1/nomad_campaign_briefs?select=id,template_id,title,audience,objective,key_message,call_to_action,channels,tone,status,project_id,updated_at&id=eq.'+
+ const rows=await supabaseRequest('/rest/v1/nomad_campaign_briefs?select=id,template_id,title,audience,objective,key_message,call_to_action,channels,tone,status,project_id,brand_id,updated_at&id=eq.'+
  encodeURIComponent(id)+'&user_id=eq.'+encodeURIComponent(customer.user.id)+'&limit=1',
  {token:customer.token});
  if(!Array.isArray(rows)||rows.length!==1)throw new Error('Campaign unavailable');
@@ -29,7 +29,14 @@ export async function initializeProductionKit(form){
  const id=campaignId(form);
  try{
   const brief=await ownedBrief(customer,id);
-  const kit=createCampaignProductionKit(brief);
+  let brand=null;
+  if(brief.brand_id){
+   const rows=await supabaseRequest('/rest/v1/nomad_brand_profiles?select=id,name,tagline,primary_color,secondary_color,accent_color,typography,voice,audience,approved_message,avoid_phrases,visual_rules,website_url,status,updated_at&id=eq.'+
+    encodeURIComponent(brief.brand_id)+'&user_id=eq.'+encodeURIComponent(customer.user.id)+'&limit=1',{token:customer.token});
+   if(!Array.isArray(rows)||rows.length!==1)throw new Error('Brand unavailable');
+   brand=rows[0];
+  }
+  const kit=createCampaignProductionKit(brief,brand);
   await supabaseRequest('/rest/v1/rpc/nomad_create_campaign_kit',{
    method:'POST',token:customer.token,
    body:{p_campaign:id,p_assets:kit}
