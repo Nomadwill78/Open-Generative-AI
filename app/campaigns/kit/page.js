@@ -45,7 +45,7 @@ export default async function CampaignKitPage({searchParams}){
     if(keys.length===assets.length){
      const filter=keys.join(',');
      [versions,notes]=await Promise.all([
-      supabaseRequest('/rest/v1/nomad_asset_versions?select=asset_id,version_no,status,action,note,created_at&asset_id=in.('+filter+')&user_id=eq.'+uid+'&order=created_at.desc&limit=150',{token:customer.token}),
+      supabaseRequest('/rest/v1/nomad_asset_versions?select=asset_id,version_no,body,status,action,note,created_at&asset_id=in.('+filter+')&user_id=eq.'+uid+'&order=created_at.desc&limit=150',{token:customer.token}),
       supabaseRequest('/rest/v1/nomad_asset_review_notes?select=asset_id,version_no,kind,note,created_at&asset_id=in.('+filter+')&user_id=eq.'+uid+'&order=created_at.desc&limit=150',{token:customer.token})
      ]);
     }
@@ -167,6 +167,20 @@ export default async function CampaignKitPage({searchParams}){
          {v.note&&<p className="mt-1 text-white/70">{v.note}</p>}
         </li>)}
        </ol>
+       {versions.some(v=>v.asset_id===a.id&&v.body!==a.body)&&
+        <section className="mt-5">
+         <h4 className="text-sm font-semibold">Compare copy revisions</h4>
+         <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <div className="rounded-lg border border-white/20 bg-black/20 p-3">
+           <p className="mb-2 text-xs text-yellow-300">Previous distinct copy</p>
+           <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words font-sans text-xs text-white/75">{versions.find(v=>v.asset_id===a.id&&v.body!==a.body)?.body}</pre>
+          </div>
+          <div className="rounded-lg border border-white/20 bg-black/20 p-3">
+           <p className="mb-2 text-xs text-green-300">Current copy</p>
+           <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words font-sans text-xs text-white/75">{a.body}</pre>
+          </div>
+         </div>
+        </section>}
        <h4 className="mt-4 text-sm font-semibold">Review comments</h4>
        <ul className="mt-2 space-y-2 text-sm">
         {notes.filter(n=>n.asset_id===a.id).slice(0,8).map((n,i)=><li key={n.version_no+'-'+i} className="border-b border-white/10 pb-2">
