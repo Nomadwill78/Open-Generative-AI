@@ -2,7 +2,7 @@
 import {redirect} from 'next/navigation';
 import {randomUUID} from 'node:crypto';
 import {currentCustomer} from '../../lib/commerce/auth-server';
-import {runMockGeneration,mockGatewayEnabled} from '../../lib/generation/gateway-server.mjs';
+import {runMockGeneration,mockGatewayEnabled,checkMockSupplierCredentials} from '../../lib/generation/gateway-server.mjs';
 
 export async function generateMock(form){
  if(!mockGatewayEnabled())redirect('/mock-studio?notice=disabled');
@@ -60,4 +60,17 @@ export async function runSignedInRateLimitCheck(){
  if(passed===5&&limited===1&&other===0)
   redirect('/mock-studio?notice=rate_check_pass');
  redirect('/mock-studio?notice=rate_check_partial&passed='+passed+'&limited='+limited);
+}
+
+
+// Test-only read of configured secret names. Never sends prompts or calls paid providers.
+export async function checkSupplierKeys(){
+ if(!mockGatewayEnabled())redirect('/mock-studio?notice=disabled');
+ const customer=await currentCustomer();
+ if(!customer)redirect('/account?notice=login');
+ let status;
+ try{status=await checkMockSupplierCredentials(customer.token);}
+ catch{redirect('/mock-studio?notice=credential_error');}
+ redirect('/mock-studio?notice=credential_checked&gemini='+
+  (status.geminiConfigured?'1':'0')+'&fal='+(status.falConfigured?'1':'0'));
 }
