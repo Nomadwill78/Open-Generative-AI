@@ -17,17 +17,30 @@ export default async function CampaignKitPage({searchParams}){
   && process.env.NOMAD_MOCK_DATABASE_REF==='srybidmpvzgddjvcxugz'
   && process.env.NOMAD_SUPABASE_URL==='https://srybidmpvzgddjvcxugz.supabase.co';
  const customer=await currentCustomer();
- let brief=null,assets=[],error=false;
+ let brief=null,assets=[],brand=null,brandAssets=[],error=false;
  if(enabled&&customer&&id)try{
   const uid=encodeURIComponent(customer.user.id);
-  const b=await supabaseRequest('/rest/v1/nomad_campaign_briefs?select=id,title,template_id,audience,objective,key_message,call_to_action,channels,tone,status,project_id,updated_at&id=eq.'+
+  const b=await supabaseRequest('/rest/v1/nomad_campaign_briefs?select=id,title,template_id,audience,objective,key_message,call_to_action,channels,tone,status,project_id,brand_id,updated_at&id=eq.'+
     encodeURIComponent(id)+'&user_id=eq.'+uid+'&limit=1',{token:customer.token});
   brief=b?.[0]||null;
-  if(brief)assets=await supabaseRequest('/rest/v1/nomad_campaign_assets?select=id,asset_key,kind,title,body,channel,day_offset,status,source_brief_updated_at,updated_at&campaign_id=eq.'+
+  if(brief){
+   assets=await supabaseRequest('/rest/v1/nomad_campaign_assets?select=id,asset_key,kind,title,body,channel,day_offset,status,source_brief_updated_at,source_brand_updated_at,updated_at&campaign_id=eq.'+
     encodeURIComponent(id)+'&user_id=eq.'+uid+'&order=day_offset.asc&limit=20',{token:customer.token});
+   if(brief.brand_id){
+    const rows=await supabaseRequest('/rest/v1/nomad_brand_profiles?select=id,name,tagline,primary_color,secondary_color,accent_color,typography,voice,audience,approved_message,avoid_phrases,visual_rules,website_url,status,updated_at&id=eq.'+
+     encodeURIComponent(brief.brand_id)+'&user_id=eq.'+uid+'&limit=1',{token:customer.token});
+    brand=rows?.[0]||null;
+    if(brand)brandAssets=await supabaseRequest('/rest/v1/nomad_brand_assets?select=id,title,kind,mime_type,tags,notes,status&brand_id=eq.'+
+     encodeURIComponent(brand.id)+'&user_id=eq.'+uid+'&status=eq.active&order=created_at.desc&limit=20',{token:customer.token});
+   }
+  }
  }catch{error=true;}
- const drafts=brief?createCampaignProductionKit(brief):[];
- const stale=brief&&assets.some(a=>new Date(a.source_brief_updated_at).getTime()<new Date(brief.updated_at).getTime());
+ const drafts=brief?createCampaignProductionKit(brief,brand):[];
+ const stale=brief&&assets.some(a=>
+  new Date(a.source_brief_updated_at).getTime()<new Date(brief.updated_at).getTime()
+  ||(brand&&(!a.source_brand_updated_at||
+   new Date(a.source_brand_updated_at).getTime()<new Date(brand.updated_at).getTime()))
+ );
  return <main className="min-h-screen bg-[#101113] px-6 py-12 text-white">
   <div className="mx-auto max-w-5xl space-y-7">
    <header className="space-y-3">
@@ -52,6 +65,30 @@ export default async function CampaignKitPage({searchParams}){
     <p className="mt-2 text-sm text-white/70">Audience: {brief.audience}</p>
     <p className="mt-3 text-xs text-white/55">Deliverables are private drafts. No posts, ads or emails are published, and no supplier credits are charged.</p>
    </section>}
+   {brief&&brand&&enabled&&<section className="rounded-xl border border-white/20 p-5">
+    <div className="flex flex-wrap items-start justify-between gap-4">
+     <div><h2 className="text-lg font-semibold">Brand applied: {brand.name}</h2>
+      <p className="mt-2 text-sm text-white/65">Voice: {brand.voice}</p>
+      <p className="mt-1 text-sm text-white/65">Typography: {brand.typography}</p></div>
+     <div className="flex gap-2">{[brand.primary_color,brand.secondary_color,brand.accent_color].map((c,i)=>
+      <span key={i} title={c} className="h-10 w-10 rounded-full border border-white/30" style={{backgroundColor:c}}/>)}</div>
+    </div>
+    {brand.approved_message&&<p className="mt-3 text-sm text-white/70">Approved messaging: {brand.approved_message}</p>}
+    {brand.avoid_phrases&&<p className="mt-2 text-sm text-white/70">Avoid: {brand.avoid_phrases}</p>}
+    <Link href={'/brands?brand_id='+encodeURIComponent(brand.id)} className="mt-3 inline-block text-sm text-[#D4AF37] underline">Manage brand & assets</Link>
+    {brandAssets.length>0&&<div className="mt-5">
+     <h3 className="font-medium">Approved creative references ({brandAssets.length})</h3>
+     <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+      {brandAssets.map(a=><a key={a.id} href={'/api/brand-assets/'+encodeURIComponent(a.id)}
+       target="_blank" rel="noreferrer" className="rounded-lg border border-white/20 p-3">
+       {a.mime_type.startsWith('image/')?<img src={'/api/brand-assets/'+encodeURIComponent(a.id)}
+        alt={a.title} className="h-24 w-full object-contain"/>:
+        <div className="flex h-24 items-center justify-center text-xs text-white/65">PDF reference</div>}
+       <span className="mt-2 block text-xs text-white/80">{a.title}</span>
+      </a>)}
+     </div>
+    </div>}
+   </section>}
    {brief&&assets.length===0&&enabled&&<section className="space-y-5">
     <div className="rounded-xl border border-white/20 p-5">
       <h2 className="text-xl font-semibold">Ready-to-customize kit outline</h2>
@@ -70,7 +107,7 @@ export default async function CampaignKitPage({searchParams}){
      <h2 className="text-xl font-semibold">Your deliverables ({assets.length}/8)</h2>
      <span className="rounded-full border border-white/25 px-3 py-1 text-xs text-white/70">Editable · not published</span>
     </div>
-    {stale&&<p role="status" className="rounded border border-yellow-600/50 p-4 text-sm">The source campaign brief has changed since this kit was created. Your existing edits are preserved. Review each draft against the latest brief before approving.</p>}
+    {stale&&<p role="status" className="rounded border border-yellow-600/50 p-4 text-sm">The campaign brief or its selected brand has changed since this kit was created. Your existing edits are preserved. Review each draft against the latest brief before approving.</p>}
     {assets.map(a=><article key={a.id} className="rounded-xl border border-white/20 bg-[#1D1E21] p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
        <div><p className="text-xs uppercase tracking-wide text-[#D4AF37]">Day {a.day_offset} · {kindLabel[a.kind]} · {a.channel}</p>
