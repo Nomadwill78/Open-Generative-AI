@@ -65,7 +65,7 @@ export default async function CampaignKitPage({searchParams}){
    <header className="space-y-3">
     <p className="text-xs font-semibold tracking-[.2em] text-[#D4AF37]">NOMAD CREATIVE STUDIO</p>
     <h1 className="text-3xl font-bold">Campaign Production Kit</h1>
-    <nav className="flex gap-5 text-sm"><Link className="underline" href="/campaigns">Campaign workspace</Link><Link className="underline" href="/account">Account</Link><Link className="underline" href="/mock-studio">Mock studio</Link>{id&&<Link className="underline text-[#D4AF37]" href={'/campaigns/export?campaign_id='+encodeURIComponent(id)}>Export Center</Link>}</nav>
+    <nav className="flex gap-5 text-sm"><Link className="underline" href="/campaigns">Campaign workspace</Link><Link className="underline" href="/account">Account</Link><Link className="underline" href="/mock-studio">Mock studio</Link><Link className="underline text-[#D4AF37]" href="/campaigns/review">Creative Review Center</Link>{id&&<Link className="underline text-[#D4AF37]" href={'/campaigns/export?campaign_id='+encodeURIComponent(id)}>Export Center</Link>}</nav>
     <p className="max-w-3xl text-white/70">Eight coordinated deliverable drafts from one saved brief. This version uses original, rule-based templates, not paid AI generation. Review, customize and approve each item before external use.</p>
    </header>
    {!enabled&&<p role="alert" className="rounded border border-yellow-500/50 p-4">Production kits are available only in the protected sandbox Preview. They are disabled in production.</p>}
