@@ -33,6 +33,14 @@ const assets=()=>createCampaignProductionKit(brief(),brand(),design()).map((a,i)
  id:randomUUID(),asset_key:a.key,kind:a.kind,title:a.title,body:a.body,
  status:'approved',version_no:3,channel:a.channel,day_offset:a.day
 }));
+test('Uncontrolled editing forms remount when brand or campaign identity changes',()=>{
+ const brandsPage=readFileSync(new URL('../app/brands/page.js',import.meta.url),'utf8');
+ const campaignsPage=readFileSync(new URL('../app/campaigns/page.js',import.meta.url),'utf8');
+ assert(brandsPage.includes('key={editing?.id||"new-brand"} action={saveBrandProfile}'));
+ assert(campaignsPage.includes('key={selected?.id||"new-campaign"} action={saveCampaignBrief}'));
+ assert(brandsPage.includes('name="brand_id" value={editing.id}'));
+ assert(campaignsPage.includes('name="campaign_id" value={selected.id}'));
+});
 test('Brand Kit Designer validates choices and nonduplicate owner logo references',()=>{
  const a=validateBrandDesign(design());
  assert.equal(a.preset,'editorial');
