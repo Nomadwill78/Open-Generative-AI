@@ -36,7 +36,13 @@ export async function initializeProductionKit(form){
    if(!Array.isArray(rows)||rows.length!==1)throw new Error('Brand unavailable');
    brand=rows[0];
   }
-  const kit=createCampaignProductionKit(brief,brand);
+  let design=null;
+  if(brand){
+   const rows=await supabaseRequest('/rest/v1/nomad_brand_design_kits?select=preset,layout,button_style,background_style,primary_logo_id,alternate_logo_id&brand_id=eq.'+
+     encodeURIComponent(brand.id)+'&user_id=eq.'+encodeURIComponent(customer.user.id)+'&limit=1',{token:customer.token});
+   design=Array.isArray(rows)?rows[0]||null:null;
+  }
+  const kit=createCampaignProductionKit(brief,brand,design);
   await supabaseRequest('/rest/v1/rpc/nomad_create_campaign_kit',{
    method:'POST',token:customer.token,
    body:{p_campaign:id,p_assets:kit}
